@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>季度營運報表 - Word</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; }
+  :root {
+    --bg:#e6e6e6; --paper:#fff; --paper-shadow:rgba(0,0,0,.25);
+    --txt:#333; --txt-sub:#999;
+    --word:#2b579a; --excel:#217346;
+    --titlebar-word:#2b579a; --titlebar-excel:#217346;
+    --tabs-word:#2b579a; --tabs-excel:#217346;
+    --statusbar:#217346; --sheettab:#1e6b41;
+    --ribbon-bg:#f9f9f9; --ribbon-border:#d4d4d4;
+    --rgroup-bg:#fff; --rgroup-border:#e4e4e4;
+    --rbtn-bg:#fff; --rbtn-border:#d8d8d8; --rbtn-txt:#333; --rbtn-hover:#eaf3fb;
+    --grid-bg:#fff; --grid-th-bg:#f0f0f0; --grid-th-border:#d0d0d0; --grid-th-txt:#666;
+    --grid-td-border:#e4e4e4; --grid-td-txt:#333;
+    --fbar-bg:#f3f3f3; --fbar-border:#d4d4d4; --fbar-txt:#333; --fbar-sub:#555; --fbar-fx:#888;
+    --hl:#fff8dc;
+    --result-body:#fff; --rtable-td-border:#d0d0d0; --rtable-rowh:#f0f0f0; --rtable-rowh-txt:#666;
+    --btnbar-bg:#f3f3f3;
+    --msg-bg:#fffbe8; --msg-border:#eee; --msg-txt:#444;
+    --kbd-bg:#eee; --kbd-border:#ddd;
+    --avatar-bg:#fafafa; --avatar-border:#bbb; --avatar-hover-bg:#f0f5ff;
+    --float-shadow:#fff;
+    --hud-muted:#888;
+  }
+  body.dark {
+    --bg:#171717; --paper:#252526; --paper-shadow:rgba(0,0,0,.6);
+    --txt:#d6d6d6; --txt-sub:#8a8a8a;
+    --word:#5b9bd5; --excel:#57b98a;
+    --titlebar-word:#1e3a5f; --titlebar-excel:#15452c;
+    --tabs-word:#1b355c; --tabs-excel:#17492e;
+    --statusbar:#17492e; --sheettab:#123f27;
+    --ribbon-bg:#2d2d30; --ribbon-border:#1e1e1e;
+    --rgroup-bg:#333337; --rgroup-border:#454548;
+    --rbtn-bg:#3a3a3f; --rbtn-border:#505054; --rbtn-txt:#ddd; --rbtn-hover:#094771;
+    --grid-bg:#1e1e1e; --grid-th-bg:#2d2d30; --grid-th-border:#3f3f42; --grid-th-txt:#a0a0a0;
+    --grid-td-border:#333336; --grid-td-txt:#d0d0d0;
+    --fbar-bg:#2d2d30; --fbar-border:#1e1e1e; --fbar-txt:#ddd; --fbar-sub:#aaa; --fbar-fx:#808080;
+    --hl:#3a3320;
+    --result-body:#1e1e1e; --rtable-td-border:#444; --rtable-rowh:#2d2d30; --rtable-rowh-txt:#aaa;
+    --btnbar-bg:#2d2d30;
+    --msg-bg:#33321e; --msg-border:#454428; --msg-txt:#cfcabb;
+    --kbd-bg:#3a3a3f; --kbd-border:#555;
+    --avatar-bg:#333; --avatar-border:#666; --avatar-hover-bg:#094771;
+    --float-shadow:#1e1e1e;
+    --hud-muted:#909090;
+  }
+  html,body { height:100%; font-family:"Segoe UI","Microsoft JhengHei",sans-serif; background:var(--bg); overflow:hidden; color:var(--txt); }
+
+  .screen { position:fixed; inset:0; display:none; flex-direction:column; }
+  .screen.active { display:flex; }
+
+  /* ===== 共用:視窗標題列 ===== */
+  .titlebar { height:34px; background:var(--titlebar-word); display:flex; align-items:center; color:#fff; font-size:13px; flex-shrink:0; }
+  .titlebar.green { background:var(--titlebar-excel); }
+  .titlebar .icon { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-size:17px; background:rgba(0,0,0,.12); }
+  .titlebar .name { padding:0 12px; }
+  .titlebar .winbtns { margin-left:auto; display:flex; }
+  .titlebar .winbtns span { width:46px; height:34px; display:flex; align-items:center; justify-content:center; font-size:11px; }
+  .titlebar .winbtns span:hover { background:rgba(255,255,255,.2); }
+  .titlebar .winbtns .close:hover { background:#e81123; }
+
+  /* ===== 共用:功能區 ===== */
+  .ribbon-tabs { height:30px; display:flex; align-items:flex-end; padding:0 6px; font-size:13px; color:#fff; flex-shrink:0; }
+  .ribbon-tabs span { padding:5px 15px; cursor:default; border-radius:3px 3px 0 0; }
+  .ribbon-tabs span.on { background:var(--ribbon-bg); color:var(--txt); }
+  .ribbon { background:var(--ribbon-bg); border-bottom:1px solid var(--ribbon-border); padding:6px 10px; display:flex; gap:14px; flex-shrink:0; }
+  .rgroup { border:1px solid var(--rgroup-border); border-radius:3px; padding:4px 10px; display:flex; flex-direction:column; gap:4px; position:relative; background:var(--rgroup-bg); }
+  .rgroup .rlabel { position:absolute; bottom:1px; right:6px; font-size:10px; color:var(--txt-sub); }
+  .rbtn { background:var(--rbtn-bg); border:1px solid var(--rbtn-border); border-radius:3px; padding:6px 15px; font-size:14px; color:var(--rbtn-txt); cursor:pointer; display:flex; align-items:center; gap:6px; }
+  .rbtn:hover { background:var(--rbtn-hover); border-color:var(--word); }
+  .rbtn.primary { background:var(--word); color:#fff; border-color:#1e3f73; font-weight:600; padding:8px 24px; }
+  .rbtn.primary:hover { background:#1e3f73; }
+  body.dark .rbtn.primary:hover { background:#3a6ea8; }
+  .rbtn.primary.green { background:var(--excel); border-color:#185c36; }
+  .rbtn.primary.green:hover { background:#185c36; }
+  body.dark .rbtn.primary.green:hover { background:#2a9d64; }
+
+  .statusbar { height:26px; background:var(--statusbar); color:#fff; font-size:12px; display:flex; align-items:center; padding:0 10px; gap:16px; flex-shrink:0; }
+  .sheettabs { display:flex; margin-left:auto; }
+  .sheettabs span { padding:3px 14px; background:var(--sheettab); margin-left:2px; border-radius:2px 2px 0 0; }
+  .sheettabs span.on { background:var(--grid-bg); color:var(--excel); font-weight:600; }
+
+  /* ================= 設定畫面(偽 Word) ================= */
+  #setupScreen .ribbon-tabs { background:var(--tabs-word); }
+  .word-body { flex:1; overflow:auto; display:flex; justify-content:center; padding:22px; }
+  .paper { width:820px; max-width:96%; background:var(--paper); box-shadow:0 2px 10px var(--paper-shadow); padding:48px 70px; font-size:15px; color:var(--txt); }
+  .paper h1 { font-size:24px; text-align:center; color:var(--word); margin-bottom:5px; }
+  .paper .sub { text-align:center; color:var(--txt-sub); font-size:13px; margin-bottom:26px; }
+  .paper h2 { font-size:17px; color:var(--word); border-bottom:2px solid var(--word); padding-bottom:4px; margin:26px 0 14px; }
+  .field { display:flex; align-items:center; gap:14px; margin:14px 0; }
+  .field label { width:110px; color:var(--txt); flex-shrink:0; }
+  .field select { padding:6px 9px; font-size:15px; border:1px solid var(--rbtn-border); border-radius:3px; background:var(--rbtn-bg); color:var(--rbtn-txt); }
+  .avatar-box { width:120px; height:120px; border:2px dashed var(--avatar-border); border-radius:6px; display:flex; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; background:var(--avatar-bg); flex-shrink:0; }
+  .avatar-box:hover { border-color:var(--word); background:var(--avatar-hover-bg); }
+  .avatar-box img { width:100%; height:100%; object-fit:contain; }
+  .avatar-box .plus { font-size:40px; color:var(--txt-sub); }
+  .preview-row { display:flex; gap:26px; align-items:flex-start; }
+  .preview-grid { width:240px; height:158px; flex-shrink:0; border:1px solid var(--rbtn-border); background:
+    repeating-linear-gradient(0deg,var(--grid-bg) 0 24px,#d9e8d5 24px 25px),
+    repeating-linear-gradient(90deg,var(--grid-bg) 0 45px,#d9e8d5 45px 46px); position:relative; overflow:hidden; }
+  body.dark .preview-grid { background:
+    repeating-linear-gradient(0deg,var(--grid-bg) 0 24px,#2e3b2e 24px 25px),
+    repeating-linear-gradient(90deg,var(--grid-bg) 0 45px,#2e3b2e 45px 46px); }
+  .preview-grid .mole { width:52px; height:52px; }
+  .hint { color:var(--txt-sub); font-size:13px; line-height:1.9; }
+  .kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-radius:3px; padding:1px 7px; font-size:13px; }
+  .desc { font-size:15px; color:var(--txt); line-height:2; }
+
+  /* ================= 遊玩畫面(偽 Excel) ================= */
+  #gameScreen .ribbon-tabs { background:var(--tabs-excel); }
+  .hud { display:flex; gap:28px; align-items:center; font-size:16px; }
+  .hud b { color:#e05038; }
+  body.dark .hud b { color:#ff7a5c; }
+  .hud .sc { color:#b8860b; }
+  body.dark .hud .sc { color:#e0b34d; }
+  .formula-bar { height:28px; background:var(--fbar-bg); border-bottom:1px solid var(--fbar-border); display:flex; align-items:center; font-size:14px; color:var(--fbar-txt); flex-shrink:0; }
+  .formula-bar .cellname { width:70px; height:100%; border-right:1px solid var(--fbar-border); display:flex; align-items:center; justify-content:center; font-weight:600; }
+  .formula-bar .fx { padding:0 9px; color:var(--fbar-fx); font-style:italic; }
+  .formula-bar .val { color:var(--fbar-sub); }
+  .grid-outer { flex:1; overflow:hidden; position:relative; background:var(--grid-bg); }
+  .grid-scroll { position:absolute; inset:0; overflow:hidden; }
+  table.grid { border-collapse:collapse; table-layout:fixed; }
+  .grid th { background:var(--grid-th-bg); border:1px solid var(--grid-th-border); font-size:12px; font-weight:400; color:var(--grid-th-txt); height:21px; padding:0 5px; }
+  .grid td { border:1px solid var(--grid-td-border); font-size:13px; color:var(--grid-td-txt); padding:0 5px; overflow:hidden; white-space:nowrap; height:27px; }
+  .grid td.n { text-align:right; }
+  .grid td.g { text-align:center; color:#1e6b41; font-weight:600; }
+  body.dark .grid td.g { color:#57b98a; }
+  .grid td.d { text-align:center; color:var(--grid-th-txt); }
+  .grid tr.hl td { background:var(--hl); }
+
+  .mole-layer { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:5; }
+
+  /* ===== 樣式:VS Code ===== */
+  #codeHost { font-family:Consolas,"Courier New",monospace; }
+  .vsc-side { width:180px; background:#252526; color:#c5c5c5; font-size:12px; padding:8px 0; display:flex; flex-direction:column; flex-shrink:0; border-right:1px solid #1e1e1e; }
+  body.dark .vsc-side { background:#1b1b1c; }
+  .vsc-file { padding:4px 12px; white-space:nowrap; overflow:hidden; }
+  .vsc-main { flex:1; display:flex; flex-direction:column; background:#1e1e1e; color:#d4d4d4; overflow:hidden; }
+  .vsc-tab { height:32px; display:flex; align-items:center; padding:0 14px; font-size:12px; background:#2d2d2d; color:#fff; border-top:1px solid #007acc; flex-shrink:0; }
+  .vsc-tab .dot { color:#e05038; margin-right:6px; }
+  .vsc-code { flex:1; overflow:hidden; padding:6px 0; font-size:13px; line-height:1.7; }
+  .code-line { display:flex; padding:0 12px; white-space:nowrap; }
+  .code-line .ln { width:36px; color:#6e7681; text-align:right; padding-right:14px; flex-shrink:0; }
+  .code-line.err-line { background:rgba(224,80,56,.16); box-shadow:inset 0 -2px 0 #e05038; }
+  .vsc-panel { height:26px; background:#252526; color:#bbb; font-size:12px; display:flex; align-items:center; padding:0 12px; gap:10px; border-top:1px solid #333; flex-shrink:0; }
+  .mole-code { position:relative; display:inline-block; width:30px; height:30px; margin-left:10px; pointer-events:auto; cursor:pointer; vertical-align:middle; }
+  .mole-code .head { width:100%; height:100%; animation:pop .16s ease; position:relative; transform-origin:50% 100%; }
+  .mole-code .head img { max-width:100%; max-height:100%; object-fit:contain; filter:drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+  .errbadge { position:absolute; top:-7px; right:-9px; width:16px; height:16px; border-radius:50%; background:#e05038; color:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; font-family:"Segoe UI",sans-serif; }
+  .mole-code.hit .head { animation:knock .5s ease forwards; }
+  .mole-code.flee { opacity:0; transition:opacity .25s; }
+
+  /* ===== 樣式:終端機 ===== */
+  .term { flex:1; background:#0c0c0c; color:#cccccc; font-family:Consolas,"Courier New",monospace; font-size:14px; line-height:1.75; padding:10px 16px; overflow-y:auto; overflow-x:hidden; }
+  .term::-webkit-scrollbar { width:10px; }
+  .term::-webkit-scrollbar-thumb { background:#3a3a3a; border-radius:5px; }
+  .term::-webkit-scrollbar-track { background:#1a1a1a; }
+  .term-line { white-space:nowrap; }
+  .term-line.ok { color:#57b98a; }
+  .term-line.err { color:#f14c4c; background:rgba(241,76,76,.1); }
+  .term-line.fix { color:#57b98a; }
+  .mole-inline { position:relative; display:inline-block; width:26px; height:26px; margin-left:12px; pointer-events:auto; cursor:pointer; vertical-align:middle; }
+  .mole-inline .head { width:100%; height:100%; animation:pop .16s ease; position:relative; transform-origin:50% 100%; }
+  .mole-inline .head img { max-width:100%; max-height:100%; object-fit:contain; filter:drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+  .mole-inline.hit .head { animation:knock .5s ease forwards; }
+  .mole-inline.flee { opacity:0; transition:opacity .25s; }
+
+  /* ===== 樣式:Outlook ===== */
+  .ol-side { width:170px; background:var(--fbar-bg); border-right:1px solid var(--fbar-border); padding:10px 8px; display:flex; flex-direction:column; gap:4px; flex-shrink:0; font-family:"Segoe UI","Microsoft JhengHei",sans-serif; }
+  .ol-btn { padding:6px 10px; font-size:13px; border-radius:3px; color:var(--txt); }
+  .ol-btn:first-child { background:var(--rbtn-hover); font-weight:600; }
+  .ol-main { flex:1; display:flex; flex-direction:column; overflow:hidden; font-family:"Segoe UI","Microsoft JhengHei",sans-serif; }
+  .ol-head { padding:10px 14px; font-size:15px; font-weight:600; color:var(--txt); border-bottom:1px solid var(--fbar-border); flex-shrink:0; }
+  #olList { flex:1; overflow:hidden; }
+  .ol-row { display:flex; align-items:center; gap:10px; padding:8px 14px; border-bottom:1px solid var(--grid-td-border); font-size:13px; color:var(--txt); background:var(--grid-bg); }
+  .ol-row.urgent { font-weight:700; background:var(--msg-bg); }
+  .ol-from { width:80px; flex-shrink:0; overflow:hidden; white-space:nowrap; }
+  .ol-subj { flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .ol-row.urgent .ol-subj::before { content:"🔴 "; }
+  .ol-row .ol-subj.done { color:#57b98a; }
+  .ol-time { color:var(--txt-sub); font-size:12px; flex-shrink:0; }
+
+  /* ===== 樣式:PDF ===== */
+  .pdf-page { flex:1; overflow:auto; background:#525659; padding:20px; display:flex; flex-direction:column; align-items:center; font-family:"Times New Roman","PMingLiU",serif; }
+  .pdf-page > * { width:760px; max-width:94%; }
+  .pdf-title { background:#fff; padding:26px 60px 8px; text-align:center; font-size:20px; font-weight:700; color:#222; }
+  .pdf-body { background:#fff; flex:1; padding:10px 60px 40px; box-shadow:0 2px 12px rgba(0,0,0,.4); }
+  .pdf-p { font-size:14px; line-height:2.15; color:#222; text-align:justify; margin:0; }
+  .pdf-p.typo { background:rgba(224,80,56,.12); }
+  .typo-mark { position:relative; display:inline-block; color:#c0392b; font-weight:700; background:#ffe3e0; text-decoration:underline wavy #c0392b; padding:0 2px; }
+  .mole-inline .head img { pointer-events:none; }
+
+  /* 地鼠 */
+  .mole { position:absolute; width:52px; height:52px; pointer-events:auto; cursor:pointer;
+    cursor:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg transform='rotate(-45 14.5 13.5)'%3E%3Crect x='11.5' y='17.5' width='6' height='25' rx='3' fill='%23d2a05c' stroke='%237b4f22' stroke-width='1.5'/%3E%3Cline x1='12' y1='34' x2='17' y2='34' stroke='%23a5742f' stroke-width='1.2'/%3E%3Cline x1='12' y1='37.5' x2='17' y2='37.5' stroke='%23a5742f' stroke-width='1.2'/%3E%3Crect x='2' y='7' width='25' height='13' rx='6.5' fill='%23c0392b' stroke='%237b241c' stroke-width='1.5'/%3E%3Cellipse cx='6.5' cy='13.5' rx='3' ry='4.8' fill='%23e57354' stroke='%237b241c' stroke-width='1'/%3E%3Cellipse cx='22.5' cy='13.5' rx='3' ry='4.8' fill='%23e57354' stroke='%237b241c' stroke-width='1'/%3E%3Crect x='8' y='8' width='12.5' height='2.6' rx='1.3' fill='rgba(255,255,255,0.45)'/%3E%3C/g%3E%3C/svg%3E") 5 22, crosshair; }
+  .mole .head { width:100%; height:100%; display:flex; align-items:center; justify-content:center; animation:pop .16s ease; position:relative; transform-origin:50% 100%; }
+  .mole .head img { max-width:100%; max-height:100%; object-fit:contain; filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)); pointer-events:none; }
+  .mole .base { position:absolute; bottom:-3px; left:50%; transform:translateX(-50%); width:60px; height:9px; border-radius:50%; background:radial-gradient(ellipse, rgba(0,0,0,.28) 0%, transparent 70%); }
+  @keyframes pop { 0% { transform:translateY(26px) scale(.4); opacity:0; } 100% { transform:none; opacity:1; } }
+  .mole.hit .head { animation:knock .8s ease forwards; }
+  @keyframes knock {
+    0% { transform:scale(1.12); }
+    22% { transform:scale(1.5,.5); opacity:1; }
+    40% { transform:scale(1.55,.42) translateY(5px); opacity:1; }
+    85% { transform:scale(1.58,.4) translateY(7px); opacity:1; }
+    100% { transform:scale(1.6,.38) translateY(8px); opacity:0; }
+  }
+  .mole.flee .head { animation:hideaway .25s ease forwards; }
+  @keyframes hideaway { to { transform:translateY(32px) scale(.4); opacity:0; } }
+
+  /* 爆炸（淡） */
+  .boom { position:absolute; width:80px; height:80px; pointer-events:none; display:flex; align-items:center; justify-content:center; }
+  .boom .ring { position:absolute; width:16px; height:16px; border-radius:50%; border:2px solid rgba(255,152,0,.55); animation:ringx .4s ease-out forwards; }
+  .boom .flash { position:absolute; width:36px; height:36px; border-radius:50%; background:radial-gradient(circle,rgba(255,248,208,.7) 0%,rgba(255,179,0,.4) 45%,transparent 72%); animation:flashx .35s ease-out forwards; }
+  .boom .star { font-size:18px; opacity:.75; animation:starx .45s ease-out forwards; }
+  @keyframes ringx { 0% { transform:scale(.2); opacity:.6; } 100% { transform:scale(2); opacity:0; } }
+  @keyframes flashx { 0% { transform:scale(.4); opacity:.55; } 100% { transform:scale(1.4); opacity:0; } }
+  @keyframes starx { 0% { transform:scale(.5); opacity:.7; } 100% { transform:scale(1.5) rotate(140deg); opacity:0; } }
+  .particle { position:absolute; width:5px; height:5px; border-radius:2px; animation:fly .4s ease-out forwards; }
+  @keyframes fly { to { transform:translate(var(--dx),var(--dy)) scale(.2); opacity:0; } }
+  .floatscore { position:absolute; font-size:18px; font-weight:700; color:#b8860b; pointer-events:none; animation:rise .8s ease forwards; text-shadow:0 1px 3px var(--float-shadow); z-index:9; }
+  body.dark .floatscore { color:#e0b34d; }
+  @keyframes rise { to { transform:translateY(-36px); opacity:0; } }
+
+  /* 溢出邊緣的分數自動往內推，避免被裁切 */
+  .floatscore.edge-l { transform:translateX(14px); }
+  .floatscore.edge-r { transform:translateX(-14px); }
+  .floatscore.edge-t { --fs-y:12px; }
+  .floatscore { --fs-y:-36px; }
+  .floatscore.edge-t { animation:riseEdge .8s ease forwards; }
+  @keyframes riseEdge { to { transform:translateY(var(--fs-y)); opacity:0; } }
+
+  /* ================= 結算畫面 ================= */
+  #resultScreen .ribbon-tabs { background:var(--tabs-excel); }
+  .result-msg { padding:9px 22px; font-size:15px; color:var(--msg-txt); background:var(--msg-bg); border-bottom:1px solid var(--msg-border); }
+  .result-body { flex:1; overflow:auto; background:var(--result-body); padding:18px; }
+  table.rtable { border-collapse:collapse; font-size:14px; }
+  .rtable th { background:var(--excel); color:#fff; padding:7px 20px; font-weight:600; text-align:left; border:1px solid var(--sheettab); }
+  .rtable td { border:1px solid var(--rtable-td-border); padding:7px 20px; height:30px; color:var(--txt); }
+  .rtable td.rowh { background:var(--rtable-rowh); text-align:center; color:var(--rtable-rowh-txt); width:32px; }
+  .rtable td.big { font-size:30px; font-weight:700; color:#b8860b; text-align:center; }
+  body.dark .rtable td.big { color:#e0b34d; }
+  .rtable td.rank { font-size:22px; font-weight:700; text-align:center; color:var(--excel); }
+  .result-btns { display:flex; gap:10px; padding:11px 16px; background:var(--btnbar-bg); border-top:1px solid var(--ribbon-border); flex-shrink:0; }
+
+  /* ===== 結算畫面：依偽裝樣式換外框 ===== */
+  #resultScreen.res-excel .titlebar { background:var(--titlebar-excel); }
+  #resultScreen.res-excel .statusbar { background:var(--statusbar); }
+
+  #resultScreen.res-vscode .titlebar { background:#323233; }
+  #resultScreen.res-vscode .ribbon-tabs { background:#2d2d2d; }
+  #resultScreen.res-vscode .ribbon-tabs span.on { background:#1e1e1e; color:#e7e7e7; }
+  #resultScreen.res-vscode .result-msg { background:#252526; border-color:#1e1e1e; color:#9cdcfe; font-family:Consolas,"Courier New",monospace; }
+  #resultScreen.res-vscode .result-body { background:#1e1e1e; }
+  #resultScreen.res-vscode .result-btns { background:#2d2d2d; border-color:#1e1e1e; }
+  #resultScreen.res-vscode .rbtn { background:#3a3a3f; border-color:#505054; color:#ddd; }
+  #resultScreen.res-vscode .rbtn.primary { background:#0e639c; border-color:#0e639c; }
+  #resultScreen.res-vscode .rbtn.primary:hover { background:#1177bb; }
+  #resultScreen.res-vscode .statusbar { background:#007acc; }
+  #resultScreen.res-vscode .sheettabs span { background:#1b1b1c; color:#9cdcfe; }
+
+  #resultScreen.res-terminal .titlebar { background:#1f1f1f; }
+  #resultScreen.res-terminal .result-msg { background:#0c0c0c; border-color:#000; color:#57b98a; font-family:Consolas,"Courier New",monospace; }
+  #resultScreen.res-terminal .result-body { background:#0c0c0c; }
+  #resultScreen.res-terminal .result-btns { background:#1f1f1f; border-color:#000; }
+  #resultScreen.res-terminal .rbtn { background:#2d2d2d; border-color:#444; color:#ccc; }
+  #resultScreen.res-terminal .rbtn.primary { background:#0e639c; border-color:#0e639c; }
+  #resultScreen.res-terminal .rbtn.primary:hover { background:#1177bb; }
+  #resultScreen.res-terminal .statusbar { background:#1f1f1f; }
+  #resultScreen.res-terminal .sheettabs span { background:#111; color:#57b98a; }
+
+  #resultScreen.res-outlook .titlebar { background:#0f6cbd; }
+  #resultScreen.res-outlook .ribbon-tabs { background:#0f6cbd; }
+  #resultScreen.res-outlook .statusbar { background:#0f6cbd; }
+  #resultScreen.res-outlook .sheettabs span { background:#1a5fa8; }
+
+  #resultScreen.res-pdf .titlebar { background:#3d3d3d; }
+  #resultScreen.res-pdf .statusbar { background:#3d3d3d; }
+  #resultScreen.res-pdf .result-body { background:#525659; padding:24px; }
+  #resultScreen.res-pdf .result-btns { background:#3d3d3d; border-color:#2a2a2a; }
+  #resultScreen.res-pdf .rbtn { background:#555; border-color:#666; color:#eee; }
+  #resultScreen.res-pdf .rbtn.primary { background:#b30b00; border-color:#8a0f0f; }
+  #resultScreen.res-pdf .rbtn.primary:hover { background:#d32f2f; }
+
+  /* VS Code 結算內容 */
+  .vscres { max-width:820px; margin:0 auto; font-family:Consolas,"Courier New",monospace; font-size:14px; }
+  .vscres-tab { display:inline-flex; align-items:center; gap:8px; background:#2d2d2d; color:#e7e7e7; font-size:12px; padding:7px 16px; border-top:1px solid #007acc; }
+  .vscres-tab .dot { color:#e05038; }
+  .vscres-pre { background:#1e1e1e; border:1px solid #2d2d2d; padding:18px 24px; line-height:1.9; color:#d4d4d4; overflow:auto; margin:0; }
+  .jk { color:#9cdcfe; } .js { color:#ce9178; } .jn { color:#b5cea8; } .jp { color:#d4d4d4; } .jc { color:#6a9955; }
+  .vscres-panel { background:#252526; color:#bbb; font-size:12px; padding:6px 14px; border-top:1px solid #333; }
+
+  /* 終端機結算內容 */
+  .termres { max-width:760px; margin:0 auto; font-family:Consolas,"Courier New",monospace; font-size:14px; line-height:2.1; color:#ccc; }
+  .tr-line { display:flex; align-items:baseline; }
+  .tr-line.cmd { color:#8a8a8a; }
+  .tk { color:#57b98a; flex-shrink:0; }
+  .tmid { flex:1; border-bottom:1px dotted #444; margin:0 12px; transform:translateY(-5px); }
+  .tv { color:#ddd; flex-shrink:0; }
+  .tv.gold { color:#e0b34d; font-weight:700; }
+  .tv.rank { color:#57b98a; font-weight:700; }
+  .tr-ok { color:#57b98a; }
+  .cursor { display:inline-block; width:9px; height:16px; background:#ccc; vertical-align:middle; animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+
+  /* Outlook 結算內容（讀信窗格） */
+  .olres { max-width:760px; margin:0 auto; background:var(--grid-bg); border:1px solid var(--grid-td-border); box-shadow:0 1px 4px var(--paper-shadow); }
+  .olres-subj { font-size:16px; font-weight:700; padding:14px 20px 4px; color:var(--txt); }
+  .olres-meta { padding:0 20px 12px; border-bottom:1px solid var(--grid-td-border); font-size:13px; color:var(--txt-sub); line-height:1.9; }
+  .olres-meta b { color:var(--txt); }
+  .olres-body { padding:18px 22px 24px; font-size:14px; line-height:2; color:var(--txt); }
+  table.olres-table { border-collapse:collapse; width:100%; font-size:14px; margin:12px 0; }
+  .olres-table th { background:var(--rtable-rowh); color:var(--txt); border:1px solid var(--rtable-td-border); padding:6px 16px; text-align:left; width:96px; }
+  .olres-table td { border:1px solid var(--rtable-td-border); padding:6px 16px; }
+  .olres-rank { color:var(--excel); font-size:22px; font-weight:700; }
+  .olres-big { color:#b8860b; font-size:20px; font-weight:700; }
+  body.dark .olres-big { color:#e0b34d; }
+  .olres-new { color:#b8860b; font-weight:600; }
+  body.dark .olres-new { color:#e0b34d; }
+
+  /* PDF 結算內容（白紙報告書 + 評級章） */
+  .pdfres-page { width:760px; max-width:94%; margin:0 auto; background:#fff; color:#222; padding:44px 58px 28px; box-shadow:0 2px 12px rgba(0,0,0,.4); position:relative; font-family:"Times New Roman","PMingLiU",serif; }
+  .pdfres-title { text-align:center; font-size:24px; font-weight:700; letter-spacing:8px; }
+  .pdfres-doc { text-align:center; font-size:12px; color:#777; border-bottom:2px solid #333; padding:6px 0 12px; margin-bottom:16px; letter-spacing:1px; }
+  table.pdfres-table { width:100%; border-collapse:collapse; font-size:14px; }
+  .pdfres-table td { border:1px solid #999; padding:8px 14px; }
+  .pdfres-table td.ph { width:104px; background:#f2f2f2; font-weight:700; }
+  .pdfres-table td.pv { text-align:center; font-size:16px; }
+  .pdfres-table td.pn { color:#777; font-size:12px; }
+  .pdfres .gold { color:#b8860b; font-size:20px; font-weight:700; }
+  .pdfres-verdict { margin-top:18px; font-size:15px; }
+  .prank { color:#c0392b; font-weight:700; font-size:22px; }
+  .pdfres-new { margin-top:8px; color:#b8860b; font-size:13px; }
+  .pdfres-stamp { position:absolute; top:74px; right:54px; width:98px; height:98px; border:4px solid rgba(192,57,43,.75); border-radius:50%; display:flex; align-items:center; justify-content:center; transform:rotate(-14deg); }
+  .pdfres-stamp span { font-size:46px; font-weight:700; color:rgba(192,57,43,.85); font-family:Georgia,serif; }
+  .pdfres-foot { margin-top:26px; text-align:center; font-size:12px; color:#999; border-top:1px solid #ccc; padding-top:10px; letter-spacing:2px; }
+
+  /* 遊玩 HUD：暫停／中斷 */
+  .hud .rbtn { padding:3px 12px; font-size:13px; cursor:pointer; flex-shrink:0; }
+  .hud .rbtn.abort { color:#c0392b; }
+  body.dark .hud .rbtn.abort { color:#ff8a73; }
+  body.paused .grid-outer { opacity:.35; pointer-events:none; }
+  body.paused .grid-outer::after {
+    content:"⏸ 已暫停 — 按空白鍵繼續";
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:22px; font-weight:600; color:#fff; background:rgba(0,0,0,.35); z-index:9;
+  }
+
+  /* ===== 遊玩畫面：外框跟著偽裝樣式切換 ===== */
+  #gameScreen .formula-bar { display:none; }
+  #gameScreen.gs-excel .formula-bar { display:flex; }
+  #gameScreen.gs-terminal .ribbon-tabs, #gameScreen.gs-pdf .ribbon-tabs { display:none; }
+  #gameScreen:not(.gs-excel) .sheettabs { display:none; }
+
+  #gameScreen.gs-vscode .titlebar { background:#323233; }
+  #gameScreen.gs-vscode .ribbon-tabs { background:#2d2d2d; }
+  #gameScreen.gs-vscode .ribbon-tabs span.on { background:#1e1e1e; color:#e7e7e7; }
+  #gameScreen.gs-vscode .ribbon { background:#2d2d30; border-color:#1e1e1e; }
+  #gameScreen.gs-vscode .hud { color:#d4d4d4; }
+  #gameScreen.gs-vscode .hud .rbtn { background:#3a3a3f; border-color:#505054; color:#ddd; }
+  #gameScreen.gs-vscode .statusbar { background:#007acc; }
+
+  #gameScreen.gs-terminal .titlebar { background:#1f1f1f; }
+  #gameScreen.gs-terminal .ribbon { background:#111; border-color:#000; }
+  #gameScreen.gs-terminal .hud { color:#ccc; font-family:Consolas,"Courier New",monospace; }
+  #gameScreen.gs-terminal .hud b { color:#57b98a; }
+  #gameScreen.gs-terminal .hud .sc { color:#57b98a; }
+  #gameScreen.gs-terminal .hud .rbtn { background:#2d2d2d; border-color:#444; color:#ccc; }
+  #gameScreen.gs-terminal .statusbar { background:#1f1f1f; }
+
+  #gameScreen.gs-outlook .titlebar { background:#0f6cbd; }
+  #gameScreen.gs-outlook .ribbon-tabs { background:#0f6cbd; }
+  #gameScreen.gs-outlook .statusbar { background:#0f6cbd; }
+  #gameScreen.gs-outlook .sheettabs span { background:#1a5fa8; }
+
+  #gameScreen.gs-pdf .titlebar { background:#3d3d3d; }
+  #gameScreen.gs-pdf .ribbon { background:#3d3d3d; border-color:#2a2a2a; }
+  #gameScreen.gs-pdf .hud { color:#eee; }
+  #gameScreen.gs-pdf .hud b { color:#ff8a73; }
+  #gameScreen.gs-pdf .hud .sc { color:#ffd54f; }
+  #gameScreen.gs-pdf .statusbar { background:#3d3d3d; }
+  #gameScreen.gs-vscode .hud .rbtn,
+  #gameScreen.gs-terminal .hud .rbtn,
+  #gameScreen.gs-pdf .hud .rbtn { background:#3a3a3f; border-color:#505054; color:#ddd; }
+</style>
+</head>
+<body>
+
+<!-- ================= 設定(偽 Word) ================= -->
+<div id="setupScreen" class="screen active">
+  <div class="titlebar">
+    <div class="icon">W</div><div class="name">工作計畫書.docx - Word</div>
+    <div class="winbtns"><span>─</span><span>▢</span><span class="close">✕</span></div>
+  </div>
+  <div class="ribbon-tabs"><span>檔案</span><span class="on">常用</span><span>插入</span><span>設計</span><span>版面配置</span><span>校閱</span><span>檢視</span></div>
+  <div class="ribbon">
+    <div class="rgroup"><span class="rbtn">📋 貼上</span><span class="rbtn">✂ 剪下</span><span class="rlabel">剪貼簿</span></div>
+    <div class="rgroup">
+      <div style="display:flex;gap:8px;font-size:14px;padding:3px 2px">
+        <b style="font-family:Georgia">B</b><i style="font-family:Georgia">I</i><u style="font-family:Georgia">U</u>
+      </div><span class="rlabel">字型</span>
+    </div>
+    <div class="rgroup"><span class="rbtn" id="themeBtn">🌙 深色模式</span><span class="rlabel">檢視</span></div>
+    <div class="rgroup"><span class="rbtn primary" id="startBtn">▶ 開始巡檢</span><span class="rlabel">任務</span></div>
+  </div>
+  <div class="word-body">
+    <div class="paper">
+      <h1>季度工作巡檢計畫書</h1>
+      <div class="sub">Internal Use Only · Confidential · v3.2</div>
+
+      <h2>一、目標樣式設定</h2>
+      <div class="field">
+        <label>上傳頭像：</label>
+        <div class="avatar-box" id="avatarBox" title="點擊上傳圖片"><span class="plus" id="avatarPlus">＋</span><img id="avatarImg" style="display:none" alt=""></div>
+        <div class="hint">支援 PNG / JPG / GIF<br>上傳後自動裁切成頭像並嘗試去背<br>不滿意可再點圖片重新上傳</div>
+        <input type="file" id="fileInput" accept="image/*" style="display:none">
+      </div>
+      <div class="field" id="presetRow" style="display:none">
+        <button class="rbtn" id="presetBtn">↺ 使用預設頭像</button>
+      </div>
+
+      <h2>二、巡檢參數</h2>
+      <div class="field"><label>偽裝樣式：</label>
+        <select id="skinSel">
+          <option value="excel">📊 Excel 業績追蹤表</option>
+          <option value="vscode">💻 VS Code 除錯中</option>
+          <option value="terminal">⌨️ 終端機清 Log</option>
+          <option value="outlook">📧 Outlook 收信</option>
+          <option value="pdf">📄 PDF 合約審閱</option>
+        </select>
+      </div>
+      <div class="field"><label>巡檢時長：</label>
+        <select id="durSel">
+          <option value="10">10 秒</option>
+          <option value="20">20 秒</option>
+          <option value="30" selected>30 秒</option>
+          <option value="40">40 秒</option>
+          <option value="50">50 秒</option>
+          <option value="60">60 秒</option>
+        </select>
+      </div>
+      <div class="field"><label>出現頻率：</label>
+        <select id="diffSel">
+          <option value="easy">輕鬆（慢慢出）</option>
+          <option value="normal" selected>標準</option>
+          <option value="hard">忙碌（像真的在上班）</option>
+        </select>
+      </div>
+
+      <h2>三、預覽</h2>
+      <div class="preview-row">
+        <div class="preview-grid" id="previewGrid"></div>
+        <div class="desc">
+          <b>操作說明：</b><br>
+          ・開始後，目標會隨機出現在報表畫面中<br>
+          ・<span class="kbd">滑鼠左鍵</span> 點擊目標即可得分<br>
+          ・點擊瞬間游標會變成槌子敲擊<br>
+          ・連續命中可累積連擊加成<br>
+          ・時間到會自動產出「績效結算表」<br>
+          <span class="hint">※ 過程中請保持老闆視線死角</span>
+        </div>
+      </div>
+
+      <h2>四、歷史紀錄</h2>
+      <div class="desc" id="bestLine">尚無紀錄</div>
+
+      <div class="hint" style="margin-top:30px;text-align:center">— 本文件由行政部維護，最後修改：今天 —</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 遊玩（外框依偽裝樣式切換） ================= -->
+<div id="gameScreen" class="screen gs-excel">
+  <div class="titlebar green">
+    <div class="icon">X</div><div class="name" id="gameTitle">Q3_業績追蹤表.xlsx - Excel</div>
+    <div class="winbtns"><span>─</span><span>▢</span><span class="close">✕</span></div>
+  </div>
+  <div class="ribbon-tabs"><span>檔案</span><span class="on">常用</span><span>插入</span><span>資料</span><span>校閱</span><span>檢視</span></div>
+  <div class="ribbon">
+    <div class="hud" style="flex:1">
+      <span>⏱ 剩餘：<b id="hudTime">30</b> 秒</span>
+      <span>得分：<b class="sc" id="hudScore">0</b></span>
+      <span>連擊：<b class="sc" id="hudCombo">0</b></span>
+      <span style="margin-left:auto;color:var(--hud-muted);font-size:13px" id="hudEditing">正在編輯：工作表1</span>
+      <span class="rbtn" id="pauseBtn" title="暫停／繼續（空白鍵）">⏸ 暫停</span>
+      <span class="rbtn abort" id="abortBtn" title="中斷巡檢（Esc）">⏹ 中斷</span>
+    </div>
+  </div>
+  <div class="formula-bar"><div class="cellname" id="cellName">A1</div><div class="fx">fx</div><div class="val" id="formulaText">=SUM(本月業績!B2:B30)</div></div>
+  <div class="grid-outer"><div class="grid-scroll"><table class="grid" id="grid"></table></div><div id="codeHost" style="display:none;position:absolute;inset:0;"></div><div class="mole-layer" id="moleLayer"></div></div>
+  <div class="statusbar"><span id="statusText">就緒</span><div class="sheettabs"><span class="on">業績</span><span>樞紐分析</span><span>圖表</span></div></div>
+</div>
+
+<!-- ================= 結算（外框依偽裝樣式切換） ================= -->
+<div id="resultScreen" class="screen res-excel">
+  <div class="titlebar green">
+    <div class="icon">X</div><div class="name" id="resultTitle">績效考核結果_2026Q3.xlsx - Excel</div>
+    <div class="winbtns"><span>─</span><span>▢</span><span class="close">✕</span></div>
+  </div>
+  <div class="ribbon-tabs"><span>檔案</span><span class="on">常用</span><span>插入</span><span>公式</span><span>資料</span></div>
+  <div class="result-msg" id="resultMsg">本次工作階段已結束，系統已自動彙整您的巡檢績效如下：</div>
+  <div class="result-body" id="resultBody"><table class="rtable" id="resultTable"></table></div>
+  <div class="result-btns">
+    <button class="rbtn primary green" id="againBtn">↻ 再巡檢一次</button>
+    <button class="rbtn" id="backBtn">返回設定</button>
+  </div>
+  <div class="statusbar"><span>100%</span><div class="sheettabs"><span class="on">成績單</span><span>Sheet2</span></div></div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const rnd = (a,b) => a + Math.random()*(b-a);
+
+/* ================= localStorage ================= */
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const K_AVATAR = 'knock.avatar', K_THEME = 'knock.theme', K_SET = 'knock.settings', K_BEST = 'knock.best';
+
+/* ================= 暗黑模式 ================= */
+let theme = store.get(K_THEME, 'light');
+function applyTheme(){
+  document.body.classList.toggle('dark', theme === 'dark');
+  $('themeBtn').textContent = theme === 'dark' ? '☀️ 亮色模式' : '🌙 深色模式';
+}
+$('themeBtn').addEventListener('click', () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  store.set(K_THEME, theme);
+  applyTheme();
+});
+
+/* ================= 頭像 ================= */
+const DEFAULT_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="46" fill="#f4e6c8"/>
+<ellipse cx="50" cy="44" rx="28" ry="30" fill="#8d6e63"/>
+<ellipse cx="50" cy="56" rx="19" ry="15" fill="#c49a6c"/>
+<ellipse cx="50" cy="63" rx="8" ry="6" fill="#e8c39e"/>
+<circle cx="38" cy="40" r="4" fill="#222"/>
+<circle cx="62" cy="40" r="4" fill="#222"/>
+<circle cx="39.5" cy="38.5" r="1.4" fill="#fff"/>
+<circle cx="63.5" cy="38.5" r="1.4" fill="#fff"/>
+<ellipse cx="50" cy="52" rx="3.5" ry="2.5" fill="#5d4037"/>
+<ellipse cx="27" cy="46" rx="7" ry="9" fill="#a98274" transform="rotate(-12 27 46)"/>
+<ellipse cx="73" cy="46" rx="7" ry="9" fill="#a98274" transform="rotate(12 73 46)"/>
+</svg>`);
+
+let avatarURL = store.get(K_AVATAR, null) || DEFAULT_AVATAR;
+
+function setAvatar(url){
+  avatarURL = url;
+  $('avatarImg').src = url;
+  $('avatarImg').style.display = 'block';
+  $('avatarPlus').style.display = 'none';
+  $('presetRow').style.display = (url === DEFAULT_AVATAR) ? 'none' : 'flex';
+}
+
+/* 上傳 → 自動裁切 + 去背 */
+$('fileInput').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    $('avatarBox').style.opacity = '.5';
+    processImage(r.result).then(url => {
+      $('avatarBox').style.opacity = '';
+      setAvatar(url);
+      store.set(K_AVATAR, url);
+    });
+  };
+  r.readAsDataURL(f);
+});
+$('avatarBox').addEventListener('click', () => $('fileInput').click());
+$('presetBtn').addEventListener('click', () => {
+  setAvatar(DEFAULT_AVATAR);
+  store.del(K_AVATAR);
+});
+
+function processImage(dataURL){
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const W = img.naturalWidth, H = img.naturalHeight;
+      const MAX = 640;
+      const scale = Math.min(1, MAX / Math.max(W, H));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(W * scale));
+      c.height = Math.max(1, Math.round(H * scale));
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const hadBG = removeBackground(c);
+      if (hadBG) feather(c);
+      resolve(squareCrop(c, hadBG));
+    };
+    img.src = dataURL;
+  });
+}
+
+/* 偵測四角顏色一致 → 由邊緣洪水填去背；失敗則還原 */
+function removeBackground(canvas){
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const imgData = ctx.getImageData(0, 0, W, H);
+  const d = imgData.data;
+  const corners = [[0,0],[W-1,0],[0,H-1],[W-1,H-1]].map(([x,y]) => {
+    const i = (y*W+x)*4; return [d[i], d[i+1], d[i+2]];
+  });
+  const dist = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+  for (const c of corners) if (dist(c, corners[0]) > 48) return false;
+  const bg = corners[0], tol = 48;
+  const visited = new Uint8Array(W*H);
+  const q = [];
+  for (let x = 0; x < W; x++) q.push(x, 0, x, H-1);
+  for (let y = 0; y < H; y++) q.push(0, y, W-1, y);
+  const orig = d.slice();
+  let removed = 0;
+  while (q.length){
+    const y = q.pop(), x = q.pop();
+    if (x < 0 || y < 0 || x >= W || y >= H) continue;
+    const p = y*W + x;
+    if (visited[p]) continue;
+    visited[p] = 1;
+    const i = p*4;
+    if (dist([d[i], d[i+1], d[i+2]], bg) > tol) continue;
+    d[i+3] = 0;
+    removed++;
+    q.push(x+1, y, x-1, y, x, y+1, x, y-1);
+  }
+  const ratio = removed / (W*H);
+  if (ratio < 0.04 || ratio > 0.96){ d.set(orig); return false; }
+  ctx.putImageData(imgData, 0, 0);
+  return true;
+}
+
+/* 去背邊緣柔化 */
+function feather(canvas){
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const im = ctx.getImageData(0, 0, W, H), d = im.data;
+  const a = new Uint8Array(W*H);
+  for (let p = 0; p < W*H; p++) a[p] = d[p*4+3];
+  for (let y = 1; y < H-1; y++) for (let x = 1; x < W-1; x++){
+    const p = y*W + x;
+    if (a[p] === 0) continue;
+    if (a[p-1] === 0 || a[p+1] === 0 || a[p-W] === 0 || a[p+W] === 0) d[p*4+3] = 140;
+  }
+  ctx.putImageData(im, 0, 0);
+}
+
+/* 依不透明區域裁出正方形頭像 */
+function squareCrop(canvas, hadBG){
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  let x0 = 0, y0 = 0, x1 = W-1, y1 = H-1;
+  if (hadBG){
+    const d = ctx.getImageData(0, 0, W, H).data;
+    x1 = y1 = 0; x0 = W; y0 = H;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+      if (d[(y*W+x)*4+3] > 10){
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+    }
+    if (x1 <= x0 || y1 <= y0){ x0 = 0; y0 = 0; x1 = W-1; y1 = H-1; }
+  }
+  const side = Math.min(Math.ceil(Math.max(x1-x0+1, y1-y0+1) * 1.06), Math.min(W, H));
+  let sx = Math.max(0, Math.min(W - side, (x0+x1)/2 - side/2));
+  let sy = Math.max(0, Math.min(H - side, (y0+y1)/2 - side/2));
+  const out = document.createElement('canvas');
+  out.width = out.height = 160;
+  const octx = out.getContext('2d');
+  octx.imageSmoothingQuality = 'high';
+  octx.drawImage(canvas, sx, sy, side, side, 0, 0, 160, 160);
+  return out.toDataURL('image/png');
+}
+
+setAvatar(avatarURL);
+
+/* 預覽小地鼠閃現 */
+const previewMole = document.createElement('div');
+previewMole.className = 'mole';
+previewMole.style.display = 'none';
+previewMole.style.pointerEvents = 'none';
+previewMole.innerHTML = '<div class="head"><img id="previewImg" alt=""></div><div class="base"></div>';
+$('previewGrid').appendChild(previewMole);
+setInterval(() => {
+  if (!avatarURL) return;
+  $('previewImg').src = avatarURL;
+  previewMole.style.left = rnd(5,75) + '%';
+  previewMole.style.top = rnd(8,58) + '%';
+  previewMole.style.display = 'block';
+  previewMole.classList.remove('hit','flee');
+  void previewMole.offsetWidth;
+  setTimeout(() => previewMole.style.display = 'none', 750);
+}, 1400);
+
+/* ================= 螢幕切換 ================= */
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(name).classList.add('active');
+}
+
+/* ================= 設定還原 ================= */
+const settings = store.get(K_SET, { dur: 30, diff: 'normal', skin: 'excel' });
+if (!settings.skin) settings.skin = 'excel';
+if (![10,20,30,40,50,60].includes(+settings.dur)) settings.dur = 30;
+$('durSel').value = settings.dur;
+$('diffSel').value = settings.diff;
+$('skinSel').value = settings.skin;
+$('durSel').addEventListener('change', () => { settings.dur = $('durSel').value; store.set(K_SET, settings); });
+$('diffSel').addEventListener('change', () => { settings.diff = $('diffSel').value; store.set(K_SET, settings); });
+$('skinSel').addEventListener('change', () => { settings.skin = $('skinSel').value; store.set(K_SET, settings); });
+
+function updateBestLine(){
+  const best = store.get(K_BEST, null);
+  $('bestLine').textContent = best
+    ? `最高分：${best.score} 分 ｜ 總巡檢次數：${best.plays} 次`
+    : '尚無紀錄';
+}
+updateBestLine();
+
+/* ================= 偽裝樣式：共用資料 ================= */
+const NAMES = ['王小明','李小華','陳大文','林美玲','張建國','黃志明','劉亭宜','吳俊傑','楊雅琪','許家豪','蔡淑芬','鄭宗憲'];
+const TASKS = ['客戶拜訪','報價單確認','季度審核','庫存盤點','部門會議','產品測試','文件歸檔','專案檢討','供應商洽談','預算審核','人力盤點','退貨處理'];
+function fakeCell(r,c){
+  const x = Math.random();
+  if (c === 0) return { text: NAMES[r % NAMES.length] };
+  if (c === 1) return { text: TASKS[(Math.random()*TASKS.length)|0] };
+  if (x < .3)  return { text: '$' + Math.floor(rnd(1200,98000)).toLocaleString(), cls:'n' };
+  if (x < .55) return { text: Math.floor(rnd(3,500)).toString(), cls:'n' };
+  if (x < .72) return { text: (rnd(1,99)).toFixed(1) + '%', cls:'n' };
+  if (x < .84) return { text: '2026/0' + (7+((Math.random()*2)|0)) + '/' + String(1+((Math.random()*28)|0)).padStart(2,'0'), cls:'d' };
+  if (x < .93) return { text: '✓ 已完成', cls:'g' };
+  return { text: '' };
+}
+
+/* ---------- 通用：目標以外層定位（VS Code / PDF 用） ---------- */
+function makeHitLayer(moleClass){
+  const layer = $('moleLayer');
+  const m = document.createElement('div');
+  m.className = moleClass;
+  layer.appendChild(m);
+  return m;
+}
+function bindHit(m, life, onHit, onFlee){
+  const t = setTimeout(() => {
+    if (m.dataset.state) return;
+    m.dataset.state = 'fled';
+    m.classList.add('flee');
+    combo = 0;
+    updateHud();
+    $('statusText').textContent = '目標逃走了…';
+    if (onFlee) onFlee();
+    setTimeout(() => m.remove(), 260);
+  }, life);
+  m.addEventListener('mousedown', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (m.dataset.state) return;
+    m.dataset.state = 'hit';
+    m.classList.add('hit');
+    clearTimeout(t);
+    /* 命中瞬間先記下位置：部分樣式命中後會改寫 DOM，之後 getBoundingClientRect 會歸零 */
+    const r = m.getBoundingClientRect(), lr = $('moleLayer').getBoundingClientRect();
+    m._hitX = r.left - lr.left + r.width / 2;
+    m._hitY = r.top - lr.top + r.height / 2;
+    onHit();
+  });
+  m.addEventListener('contextmenu', e => e.preventDefault());
+}
+function reward(m, label){
+  hits++;
+  combo++;
+  maxCombo = Math.max(maxCombo, combo);
+  const pts = 100 + (combo - 1) * 10;
+  score += pts;
+  updateHud();
+  $('statusText').textContent = combo >= 5 ? `🔥 ${combo} 連擊！效率超高` : label;
+  let x = m._hitX, y = m._hitY;
+  if (x === undefined){
+    const r = m.getBoundingClientRect(), lr = $('moleLayer').getBoundingClientRect();
+    x = r.left - lr.left + r.width / 2;
+    y = r.top - lr.top + r.height / 2;
+  }
+  spawnBoom(x, y);
+  floatText(x, y, '+' + pts);
+  setTimeout(() => m.remove(), 820);
+}
+
+/* ================= 樣式 1：Excel ================= */
+function buildGrid(){
+  const cols = 12, rows = 26;
+  let html = '<tr><th style="width:36px"></th>';
+  for (let c = 0; c < cols; c++) html += `<th>${String.fromCharCode(65+c)}</th>`;
+  html += '</tr>';
+  for (let r = 1; r <= rows; r++) {
+    html += `<tr><th>${r}</th>`;
+    for (let c = 0; c < cols; c++) {
+      const cell = fakeCell(r,c);
+      html += `<td${cell.cls ? ` class="${cell.cls}"` : ''}>${cell.text}</td>`;
+    }
+    html += '</tr>';
+  }
+  $('grid').innerHTML = html;
+}
+function spawnMoleExcel(){
+  const layer = $('moleLayer');
+  const size = 52;
+  const x = rnd(8, layer.clientWidth - size - 8);
+  const y = rnd(6, Math.max(10, layer.clientHeight - size - 10));
+  const m = document.createElement('div');
+  m.className = 'mole';
+  m.style.left = x + 'px';
+  m.style.top = y + 'px';
+  m.innerHTML = `<div class="head"><img src="${avatarURL}" alt=""></div><div class="base"></div>`;
+  layer.appendChild(m);
+  bindHit(m, moleLife + Math.random()*400, () => reward(m, '命中！'));
+  spawns++;
+}
+
+/* ================= 樣式 2：VS Code ================= */
+const VSC_FILES = ['app.js','main.ts','utils.py','api.go','index.jsx','service.cs'];
+const VSC_LINES = [
+  'const config = loadConfig(process.env);',
+  'if (user && user.isActive) { render(user); }',
+  'for (const item of items) { total += item.price; }',
+  'await fetch(url).then(r => r.json());',
+  'class PaymentService extends BaseService {',
+  '  return { ok: true, data: result ?? null };',
+  'function debounce(fn, ms = 300) {',
+  '  logger.debug("request handled", req.id);',
+  'const results = await Promise.all(tasks);',
+  '  throw new Error("unexpected branch");',
+  'export default connect(mapStateToProps)(App);',
+  '  // TODO: refactor this before release',
+  'switch (state) { case "idle": break; }',
+  'const { data, error } = useSWR(key, fetcher);',
+  'app.use(cors({ origin: ALLOWED_ORIGINS }));',
+  'if (err.code === "ECONNRESET") retry();',
+  '  this.metrics.increment("cache.hit");',
+  'let sum = arr.reduce((a, b) => a + b, 0);',
+  'typealiases: Nullable<string> = undefined;',
+  '  setTimeout(() => observer.next(val), 16);',
+];
+function buildVSCode(){
+  const g = $('grid');
+  g.style.display = 'none';
+  const host = $('codeHost');
+  host.style.display = 'flex';
+  const sidebar = VSC_FILES.map(f =>
+    `<div class="vsc-file">${f === 'app.js' ? '● ' : '　'}${f}</div>`).join('');
+  let rows = '';
+  for (let i = 0; i < 26; i++) {
+    const ln = i + 1;
+    rows += `<div class="code-line"><span class="ln">${ln}</span><span class="code">${VSC_LINES[i % VSC_LINES.length]}</span></div>`;
+  }
+  host.innerHTML = `
+    <div class="vsc-side">${sidebar}
+      <div style="margin-top:auto;padding:8px 10px;font-size:11px;color:#8a8a8a">大綱<br>時間軸</div>
+    </div>
+    <div class="vsc-main">
+      <div class="vsc-tab"><span class="dot">●</span> app.js - UNTITLED-WORKSPACE</div>
+      <div class="vsc-code" id="vscCode">${rows}</div>
+      <div class="vsc-panel"><span style="color:#57b98a">✔ </span>輸出 / 偵錯主控台 / 終端機 / 問題 <span style="color:#e05038">(12)</span></div>
+    </div>`;
+}
+function spawnMoleVSCode(){
+  const code = $('vscCode');
+  if (!code) return;
+  const line = code.children[(Math.random()*code.children.length)|0];
+  line.classList.add('err-line');
+  const m = document.createElement('div');
+  m.className = 'mole mole-code';
+  m.innerHTML = `<div class="head"><img src="${avatarURL}" alt=""><div class="errbadge">✕</div></div>`;
+  line.appendChild(m);
+  spawns++;
+  bindHit(m, moleLife + Math.random()*400, () => {
+    line.classList.remove('err-line');
+    reward(m, 'Bug 修好了！');
+  }, () => {
+    line.style.transition = 'opacity .8s'; line.style.opacity = '0';
+    setTimeout(() => line.remove(), 850);
+  });
+}
+
+/* ================= 樣式 3：終端機 ================= */
+const LOG_OK = [
+  '[OK]  healthcheck passed in 12ms',
+  '[INFO] cache warmed up (1,204 keys)',
+  '[INFO] worker #3 heartbeat ok',
+  '[OK]  db pool ready (max=20)',
+  '[INFO] cron job "sync" finished',
+  '[OK]  TLS certificate valid until 2027',
+  '[INFO] gc completed, freed 128MB',
+  '[OK]  12 routes registered',
+];
+const LOG_ERR = [
+  '[ERROR] ECONNREFUSED 10.0.0.12:5432',
+  '[ERROR] NullPointer at Payment.java:88',
+  '[ERROR] timeout after 30000ms',
+  '[ERROR] OOM: heap limit exceeded',
+  '[ERROR] 401 Unauthorized token expired',
+  '[ERROR] EPIPE broken pipe (stdout)',
+  '[ERROR] deadlock detected in tx#4411',
+  '[ERROR] unhandled promise rejection',
+];
+function buildTerminal(){
+  const g = $('grid');
+  g.style.display = 'none';
+  const host = $('codeHost');
+  host.style.display = 'flex';
+  host.innerHTML = `<div class="term" id="termBody"></div>`;
+  $('formulaText').textContent = 'tail -f /var/log/app/error.log';
+}
+function termLine(text, cls){
+  const host = $('termBody');
+  if (!host) return null;
+  const d = document.createElement('div');
+  d.className = 'term-line' + (cls ? ' ' + cls : '');
+  d.textContent = text;
+  const stick = host.scrollHeight - host.scrollTop - host.clientHeight < 40;
+  host.appendChild(d);
+  while (host.children.length > 60) host.firstChild.remove();
+  if (stick) host.scrollTop = host.scrollHeight;
+  return d;
+}
+let termNoise = null;
+function spawnMoleTerminal(){
+  const d = termLine(LOG_ERR[(Math.random()*LOG_ERR.length)|0], 'err');
+  if (!d) return;
+  spawns++;
+  const m = document.createElement('div');
+  m.className = 'mole mole-inline';
+  m.innerHTML = `<div class="head"><img src="${avatarURL}" alt=""></div>`;
+  /* 隨機插入在這行 log 文字中間，位置每次不同 */
+  const txt = d.textContent;
+  const cut = 8 + ((Math.random() * (txt.length - 8)) | 0);
+  d.textContent = txt.slice(0, cut);
+  d.appendChild(m);
+  d.appendChild(document.createTextNode(txt.slice(cut)));
+  bindHit(m, moleLife + Math.random()*400, () => {
+    /* 原地改字：字首換成 [FIXED]，地鼠留在原切點不跑位 */
+    d.firstChild.textContent = '[FIXED] ' + txt.slice(8, cut);
+    d.classList.remove('err'); d.classList.add('fix');
+    reward(m, 'Log 已清除');
+  }, () => {
+    /* 逃走的錯誤 log 自己淡出，不留死結 */
+    const host = $('termBody');
+    d.style.transition = 'opacity .8s'; d.style.opacity = '0';
+    setTimeout(() => { if (d.parentNode && host) d.remove(); }, 850);
+  });
+}
+function startTermNoise(){
+  termNoise = setInterval(() => {
+    if (!termLine(LOG_OK[(Math.random()*LOG_OK.length)|0], 'ok')) return;
+  }, 1100);
+}
+function stopTermNoise(){ if (termNoise){ clearInterval(termNoise); termNoise = null; } }
+
+/* ================= 樣式 4：Outlook ================= */
+const MAIL_SUBJ = [
+  '【緊急】客戶投訴未回應',
+  'Re: 會議室預約衝突',
+  '【急】請今天下班前回覆',
+  'Fwd: 發票金額異常',
+  '【重要】系統今晚停機通知',
+  'RE: 週報未繳交名單',
+  '【急件】合約用印流程卡關',
+  'Re: 差旅費報支退件',
+];
+function buildOutlook(){
+  const g = $('grid');
+  g.style.display = 'none';
+  const host = $('codeHost');
+  host.style.display = 'flex';
+  host.innerHTML = `
+    <div class="ol-side">
+      <div class="ol-btn">📭 收件匣</div>
+      <div class="ol-btn">📤 寄件備份</div>
+      <div class="ol-btn">🗑 刪除的郵件</div>
+    </div>
+    <div class="ol-main">
+      <div class="ol-head">收件匣 <span style="color:#888;font-size:12px">— 自動同步中…</span></div>
+      <div id="olList"></div>
+    </div>`;
+  $('formulaText').textContent = '收件匣：32 封未讀';
+}
+function mailRow(subj, urgent){
+  const d = document.createElement('div');
+  d.className = 'ol-row' + (urgent ? ' urgent' : '');
+  d.innerHTML = `<span class="ol-from">${NAMES[(Math.random()*NAMES.length)|0]}</span>
+    <span class="ol-subj">${subj}</span>
+    <span class="ol-time">${String(9+((Math.random()*9)|0)).padStart(2,'0')}:${String((Math.random()*60)|0).padStart(2,'0')}</span>`;
+  return d;
+}
+function spawnMoleOutlook(){
+  const list = $('olList');
+  if (!list) return;
+  const subj = MAIL_SUBJ[(Math.random()*MAIL_SUBJ.length)|0];
+  const row = mailRow(subj, true);
+  list.prepend(row);
+  while (list.children.length > 18) list.lastChild.remove();
+  spawns++;
+  const m = document.createElement('div');
+  m.className = 'mole mole-inline';
+  m.innerHTML = `<div class="head"><img src="${avatarURL}" alt=""><div class="errbadge">!</div></div>`;
+  /* 隨機插進主旨文字中間，左右位置每次不同 */
+  const subjEl = row.querySelector('.ol-subj');
+  const t1 = document.createTextNode(''), t2 = document.createTextNode('');
+  const c1 = document.createElement('span'), c2 = document.createElement('span');
+  const cut = 1 + ((Math.random() * (subj.length - 1)) | 0);
+  t1.textContent = subj.slice(0, cut);
+  t2.textContent = subj.slice(cut);
+  subjEl.textContent = '';
+  c1.append(t1, m, t2);
+  subjEl.appendChild(c1);
+  bindHit(m, moleLife + Math.random()*400, () => {
+    row.style.opacity = '.35';
+    /* 原地改字：急件符號換 ✔，地鼠留在原切點不跑位 */
+    t1.textContent = '✔ 已處理：' + subj.slice(0, cut);
+    subjEl.classList.add('done');
+    reward(m, '郵件已處理');
+  }, () => {
+    /* 沒處理的急件淡出移除 */
+    row.style.transition = 'opacity .8s'; row.style.opacity = '0';
+    setTimeout(() => row.remove(), 850);
+  });
+}
+function startMailNoise(){
+  termNoise = setInterval(() => {
+    const list = $('olList');
+    if (!list) return;
+    list.prepend(mailRow(MAIL_SUBJ[(Math.random()*MAIL_SUBJ.length)|0], false));
+    while (list.children.length > 18) list.lastChild.remove();
+  }, 1600);
+}
+
+/* ================= 樣式 5：PDF ================= */
+const CLAUSE_A = [
+  '第七條 甲方應於每月五日前，將上月服務費用匯入乙方指定帳戶，逾期未繳者，',
+  '第八條 乙方提供之服務內容以附件一之工作說明書為準，如需變更，',
+  '第九條 任一方違反本合約之約定，經他方書面通知後十五日內未改善者，',
+  '第十條 本合約之保密條款於合約終止後两年內仍持續有效，',
+  '第十一條 因本合約所生之爭議，雙方應先本於誠信原則協商解決之，',
+  '第十二條 乙方就其提供之服務，應投保相關責任保險，保險金額不得低於，',
+  '第十三條 甲方得隨時派員稽核乙方履約情形，乙方不得拒絕或隱瞞，',
+  '第十四條 本合約未盡事宜，悉依中華民國相關法令規定辦理之，',
+];
+function buildPDF(){
+  const g = $('grid');
+  g.style.display = 'none';
+  const host = $('codeHost');
+  host.style.display = 'flex';
+  let paras = '';
+  for (let i = 0; i < 16; i++) {
+    paras += `<p class="pdf-p">${CLAUSE_A[i % CLAUSE_A.length]}${'其相關費用與責任歸屬，由雙方另行協議之，並以書面為據。'.repeat(2)}</p>`;
+  }
+  host.innerHTML = `
+    <div class="pdf-page">
+      <div class="pdf-title">保密合約書（中華民國 115 年版）</div>
+      <div class="pdf-body" id="pdfBody">${paras}</div>
+    </div>`;
+  $('formulaText').textContent = '保密合約書_v3_final_真的最終版.pdf';
+}
+function spawnMolePDF(){
+  const body = $('pdfBody');
+  if (!body) return;
+  const p = body.children[(Math.random()*body.children.length)|0];
+  p.classList.add('typo');
+  const s = document.createElement('span');
+  s.className = 'typo-mark';
+  s.textContent = '蛓';
+  p.appendChild(s);
+  spawns++;
+  const m = document.createElement('div');
+  m.className = 'mole mole-inline';
+  m.innerHTML = `<div class="head"><img src="${avatarURL}" alt=""></div>`;
+  s.appendChild(m);
+  bindHit(m, moleLife + Math.random()*400, () => {
+    s.textContent = '裁';
+    s.appendChild(m);
+    p.classList.remove('typo');
+    reward(m, '錯字已修正');
+  }, () => {
+    /* 沒抓到的錯字整段淡出 */
+    p.style.transition = 'opacity .8s'; p.style.opacity = '0';
+    setTimeout(() => p.remove(), 850);
+  });
+}
+
+/* ================= 建構遊玩區（依樣式） ================= */
+const GAME_CHROME = {
+  excel:   { cls:'gs-excel',   title:'Q3_業績追蹤表.xlsx - Excel',            icon:'X',  tab:'業績',   editing:'正在編輯：工作表1' },
+  vscode:  { cls:'gs-vscode',  title:'app.js - UNTITLED-WORKSPACE - Visual Studio Code', icon:'⊞', tab:'總管', editing:'分支：main ☁ 同步中' },
+  terminal:{ cls:'gs-terminal',title:'命令提示字元 - 巡檢中',                  icon:'⌨', tab:'',       editing:'C:\\Users\\you>' },
+  outlook: { cls:'gs-outlook', title:'收件匣 - Outlook',                      icon:'📧', tab:'收件匣', editing:'全部：32 封未讀' },
+  pdf:     { cls:'gs-pdf',     title:'保密合約書_v3_final_真的最終版.pdf - Adobe Acrobat', icon:'📄', tab:'', editing:'第 1 / 3 頁' },
+};
+function applyGameChrome(){
+  const cfg = GAME_CHROME[skin] || GAME_CHROME.excel;
+  const gs = $('gameScreen');
+  gs.classList.remove('gs-excel','gs-vscode','gs-terminal','gs-outlook','gs-pdf');
+  gs.classList.add(cfg.cls);
+  $('gameTitle').textContent = cfg.title;
+  gs.querySelector('.titlebar .icon').textContent = cfg.icon;
+  $('hudEditing').textContent = cfg.editing;
+  const onTab = gs.querySelector('.sheettabs .on');
+  if (onTab && cfg.tab) onTab.textContent = cfg.tab;
+}
+function buildPlayArea(){
+  $('codeHost').style.display = 'none';
+  $('grid').style.display = 'table';
+  $('moleLayer').innerHTML = '';
+  if (termNoise){ clearInterval(termNoise); termNoise = null; }
+  document.querySelectorAll('.mole,.boom,.floatscore').forEach(m => m.remove());
+  applyGameChrome();
+  switch (skin) {
+    case 'vscode':   $('formulaText').textContent = 'app.js — 問題 12 個'; buildVSCode();   break;
+    case 'terminal': buildTerminal(); startTermNoise(); break;
+    case 'outlook':  buildOutlook();  startMailNoise(); break;
+    case 'pdf':      buildPDF();      break;
+    default:         $('formulaText').textContent = '=SUM(本月業績!B2:B30)'; buildGrid();
+  }
+}
+function spawnMole(){
+  switch (skin) {
+    case 'vscode':   spawnMoleVSCode();   break;
+    case 'terminal': spawnMoleTerminal(); break;
+    case 'outlook':  spawnMoleOutlook();  break;
+    case 'pdf':      spawnMolePDF();      break;
+    default:         spawnMoleExcel();
+  }
+}
+
+/* ================= 遊戲 ================= */
+let tickTimer = null, spawnTimer = null;
+let score = 0, combo = 0, maxCombo = 0, hits = 0, spawns = 0;
+let timeLeft = 30, gameDur = 30, moleLife = 1100, skin = 'excel';
+let paused = false, pausedLeft = 0, abortConfirm = false, moleSpawnEvery = 800;
+
+function clearLiveMoles(){
+  document.querySelectorAll('.mole').forEach(m => {
+    if (!m.dataset.state) m.dataset.state = 'gone';
+    m.remove();
+  });
+}
+
+function startGame(){
+  gameDur = parseInt($('durSel').value);
+  const diff = $('diffSel').value;
+  skin = $('skinSel').value;
+  moleLife = diff === 'hard' ? 800 : diff === 'normal' ? 1150 : 1600;
+  score = 0; combo = 0; maxCombo = 0; hits = 0; spawns = 0;
+  timeLeft = gameDur;
+  paused = false; abortConfirm = false;
+  document.body.classList.remove('paused');
+  buildPlayArea();
+  updateHud();
+  $('hudTime').textContent = timeLeft;
+  $('hudTime').style.color = '';
+  $('pauseBtn').textContent = '⏸ 暫停';
+  $('statusText').textContent = '巡檢中…';
+  showScreen('gameScreen');
+
+  moleSpawnEvery = diff === 'hard' ? 520 : diff === 'normal' ? 800 : 1250;
+  spawnTimer = setInterval(spawnMole, moleSpawnEvery);
+  tickTimer = setInterval(tick, 1000);
+  spawnMole();
+}
+
+function pauseGame(){
+  if (paused || tickTimer === null) return;
+  paused = true;
+  pausedLeft = timeLeft;
+  clearInterval(tickTimer); tickTimer = null;
+  clearInterval(spawnTimer); spawnTimer = null;
+  stopTermNoise();
+  clearLiveMoles();
+  $('pauseBtn').textContent = '▶ 繼續';
+  $('statusText').textContent = '已暫停（老闆來了？）';
+  document.body.classList.add('paused');
+}
+
+function resumeGame(){
+  if (!paused) return;
+  paused = false;
+  $('pauseBtn').textContent = '⏸ 暫停';
+  $('statusText').textContent = '巡檢中…';
+  document.body.classList.remove('paused');
+  timeLeft = Math.max(0, pausedLeft);
+  $('hudTime').textContent = timeLeft;
+  spawnTimer = setInterval(spawnMole, moleSpawnEvery);
+  tickTimer = setInterval(tick, 1000);
+  if (skin === 'terminal') startTermNoise();
+  if (timeLeft <= 0) endGame();
+}
+
+function togglePause(){ paused ? resumeGame() : pauseGame(); }
+
+function abortGame(){
+  if (!abortConfirm){
+    abortConfirm = true;
+    $('abortBtn').textContent = '確定中斷？';
+    setTimeout(() => { abortConfirm = false; $('abortBtn').textContent = '⏹ 中斷'; }, 2500);
+    return;
+  }
+  abortConfirm = false;
+  $('abortBtn').textContent = '⏹ 中斷';
+  endGame(true);
+}
+
+function tick(){
+  timeLeft--;
+  $('hudTime').textContent = Math.max(0, timeLeft);
+  if (timeLeft <= 10) $('hudTime').style.color = '#e05038';
+  if (timeLeft <= 0) endGame();
+}
+
+function endGame(aborted){
+  clearInterval(tickTimer); tickTimer = null;
+  clearInterval(spawnTimer); spawnTimer = null;
+  if (termNoise){ clearInterval(termNoise); termNoise = null; }
+  document.querySelectorAll('.mole').forEach(m => { if (!m.dataset.state) m.dataset.state = 'gone'; });
+  document.querySelectorAll('.mole,.boom,.floatscore').forEach(m => m.remove());
+  document.body.classList.remove('paused');
+  showResult(aborted === true);
+}
+
+function updateHud(){
+  $('hudScore').textContent = score;
+  $('hudCombo').textContent = combo;
+  if (skin === 'excel' || skin === 'vscode')
+    $('formulaText').textContent = `=SUMIFS(本月業績!B2:B30,狀態,"擊中") → ${score} 分`;
+  else if (skin === 'terminal')
+    $('formulaText').textContent = `tail -f error.log — 已清除 ${score} 則錯誤`;
+  else if (skin === 'outlook')
+    $('formulaText').textContent = `收件匣 — 已處理 ${hits} 封`;
+  else if (skin === 'pdf')
+    $('formulaText').textContent = `合約審閱 — 已修正 ${hits} 處`;
+}
+
+/* 遊玩中快捷鍵：空白鍵暫停／Esc 中斷 */
+document.addEventListener('keydown', e => {
+  if (!$('gameScreen').classList.contains('active')) return;
+  if (e.code === 'Space'){ e.preventDefault(); togglePause(); }
+  else if (e.key === 'Escape'){ e.preventDefault(); abortGame(); }
+});
+
+function spawnBoom(x, y){
+  const b = document.createElement('div');
+  b.className = 'boom';
+  b.style.left = (x - 40) + 'px';
+  b.style.top = (y - 40) + 'px';
+  b.innerHTML = '<div class="ring"></div><div class="flash"></div><div class="star">💥</div>';
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.background = ['#ffb300','#ff7043','#ffd54f','#8d6e63'][i % 4];
+    p.style.left = '36px'; p.style.top = '36px';
+    p.style.setProperty('--dx', Math.cos(i/8*2*Math.PI)*58 + 'px');
+    p.style.setProperty('--dy', (Math.sin(i/8*2*Math.PI)*58 - 18) + 'px');
+    b.appendChild(p);
+  }
+  $('moleLayer').appendChild(b);
+  setTimeout(() => b.remove(), 650);
+}
+
+function floatText(x, y, txt){
+  const fs = document.createElement('div');
+  fs.className = 'floatscore';
+  fs.textContent = txt;
+  const W = 90, layerW = $('moleLayer').clientWidth;
+  if (x < 12) fs.classList.add('edge-l');
+  else if (x + W > layerW - 12) fs.classList.add('edge-r');
+  if (y < 46) fs.classList.add('edge-t');
+  fs.style.left = (x + 18) + 'px';
+  fs.style.top = y + 'px';
+  $('moleLayer').appendChild(fs);
+  setTimeout(() => fs.remove(), 850);
+}
+
+/* ================= 結算（依偽裝樣式呈現） ================= */
+const RES_CFG = {
+  excel:   { cls:'res-excel',   title:'績效考核結果_2026Q3.xlsx - Excel', icon:'X', tab:'成績單' },
+  vscode:  { cls:'res-vscode',  title:'report.md - 績效彙整 - Visual Studio Code', icon:'⊞', tab:'輸出' },
+  terminal:{ cls:'res-terminal',title:'cmd - 巡檢報告 — 120×30', icon:'⌨', tab:'bash' },
+  outlook: { cls:'res-outlook', title:'巡檢成績通知 - 郵件 - Outlook', icon:'📧', tab:'通知郵件' },
+  pdf:     { cls:'res-pdf',     title:'巡檢成績單_final_真的最終版.pdf - Adobe Acrobat', icon:'📄', tab:'成績單.pdf' },
+};
+
+function esc(s){ return String(s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); }
+
+function buildResultExcel(acc, avg, rank, note, isNew, best){
+  $('resultMsg').textContent = '本次工作階段已結束，系統已自動彙整您的巡檢績效如下：';
+  $('resultBody').innerHTML = `
+    <table class="rtable" id="resultTable">
+    <tr><th></th><th>A - 項目</th><th>B - 數值</th><th>C - 備註</th></tr>
+    <tr><td class="rowh">1</td><td>得分</td><td class="big">${score}</td><td>=SUM(擊中分數)${isNew ? ' 🏆 新紀錄！' : `（歷史最佳 ${best.score}）`}</td></tr>
+    <tr><td class="rowh">2</td><td>擊中次數</td><td>${hits}</td><td>目標總數 ${spawns} 次</td></tr>
+    <tr><td class="rowh">3</td><td>命中率</td><td>${acc}%</td><td>=擊中÷出現總數</td></tr>
+    <tr><td class="rowh">4</td><td>最高連擊</td><td>${maxCombo}</td><td>連續命中加成 ×10</td></tr>
+    <tr><td class="rowh">5</td><td>平均每擊</td><td>${avg}</td><td></td></tr>
+    <tr><td class="rowh">6</td><td>綜合評級</td><td class="rank">${rank}</td><td>${note}</td></tr>
+    <tr><td class="rowh">7</td><td>巡檢時長</td><td>${gameDur} 秒</td><td>已自動存檔（僅存於本機）</td></tr>
+    </table>`;
+}
+
+function buildResultVSCode(acc, avg, rank, note, isNew, best){
+  $('resultMsg').textContent = '> 巡檢工作階段已結束 — exit code 0';
+  $('resultBody').innerHTML = `
+    <div class="vscres">
+      <div class="vscres-tab"><span class="dot">●</span> report.md — 績效彙整</div>
+      <pre class="vscres-pre"><span class="jc">// ===== 績效彙整報告（自動產生）=====</span>
+<span class="jk">const</span> <span class="jp">session</span> = {
+  score:    <span class="jn">${score}</span>,            <span class="jc">// 總得分${isNew ? '  🏆 new record!' : `  (best: ${best.score})`}</span>
+  hits:     <span class="jn">${hits}</span>,            <span class="jc">// 擊中次數 / 出現 ${spawns} 次</span>
+  accuracy: <span class="js">"${acc}%"</span>,        <span class="jc">// 命中率</span>
+  maxCombo: <span class="jn">${maxCombo}</span>,            <span class="jc">// 最高連擊</span>
+  avgHit:   <span class="jn">${avg}</span>,           <span class="jc">// 平均每擊分數</span>
+  rank:     <span class="js">"${rank}"</span>,           <span class="jc">// ${esc(note)}</span>
+};
+<span class="jk">export default</span> session;  <span class="jc">// 已存檔（僅存於本機）</span></pre>
+      <div class="vscres-panel"><span style="color:#57b98a">✔</span> 產生完成，0 個問題</div>
+    </div>`;
+}
+
+function buildResultTerminal(acc, avg, rank, note, isNew, best){
+  $('resultMsg').textContent = '$ 巡檢工作階段已結束 — 報告產出完畢';
+  $('resultBody').innerHTML = `
+    <div class="termres">
+      <div class="tr-line cmd">$ knock --report --session=2026Q3</div>
+      <div class="tr-line ok">產生巡檢報告… done (${gameDur}s)</div>
+      <div class="tr-line"><span class="tk">score</span><span class="tmid"></span><span class="tv gold">${score}</span></div>
+      <div class="tr-line"><span class="tk">hits</span><span class="tmid"></span><span class="tv">${hits} / ${spawns}</span></div>
+      <div class="tr-line"><span class="tk">accuracy</span><span class="tmid"></span><span class="tv">${acc}%</span></div>
+      <div class="tr-line"><span class="tk">max-combo</span><span class="tmid"></span><span class="tv">${maxCombo}</span></div>
+      <div class="tr-line"><span class="tk">avg-hit</span><span class="tmid"></span><span class="tv">${avg}</span></div>
+      <div class="tr-line"><span class="tk">rank</span><span class="tmid"></span><span class="tv rank">${rank} — ${esc(note)}</span></div>
+      <div class="tr-line ok">${isNew ? '[NEW RECORD] 已寫入本機紀錄 🏆' : '[OK] 已寫入本機紀錄'}</div>
+      <div class="tr-line cmd">$ <span class="cursor"></span></div>
+    </div>`;
+}
+
+function buildResultOutlook(acc, avg, rank, note, isNew, best){
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0'), mm = String(now.getMinutes()).padStart(2,'0');
+  $('resultMsg').textContent = '📧 一封新通知已送達您的信箱';
+  $('resultBody').innerHTML = `
+    <div class="olres">
+      <div class="olres-subj">【自動通知】季度巡檢成績已出爐</div>
+      <div class="olres-meta">
+        <b>寄件者：</b>績效考核系統 &lt;no-reply@hr.example.com&gt;<br>
+        <b>收件者：</b>您 &lt;you@example.com&gt; ｜ <b>時間：</b>${hh}:${mm}
+      </div>
+      <div class="olres-body">
+        親愛的同事，您好：<br>
+        本季度巡檢工作階段已結束，以下為您的成績摘要：
+        <table class="olres-table">
+          <tr><th>得分</th><td class="olres-big">${score}${isNew ? ' <span class="olres-new">🏆 新紀錄！</span>' : ''}</td></tr>
+          <tr><th>擊中次數</th><td>${hits} 次（目標出現 ${spawns} 次）</td></tr>
+          <tr><th>命中率</th><td>${acc}%</td></tr>
+          <tr><th>最高連擊</th><td>${maxCombo} 連擊</td></tr>
+          <tr><th>平均每擊</th><td>${avg} 分</td></tr>
+          <tr><th>綜合評級</th><td class="olres-rank">${rank} — ${esc(note)}</td></tr>
+        </table>
+        ${isNew ? '恭喜締造新紀錄，請保持 this 精神！' : `歷史最佳成績為 ${best.score} 分，再接再厲。`}
+        <br><br>祝 您有個 productive 的一天的。<br>
+        <span style="color:var(--txt-sub)">— 此信件由系統自動發送，請勿直接回覆 —</span>
+      </div>
+    </div>`;
+}
+
+function buildResultPDF(acc, avg, rank, note, isNew, best){
+  $('resultMsg').textContent = '已產出「巡檢成績單.pdf」，請查收（共 1 頁）';
+  $('resultBody').innerHTML = `
+    <div class="pdfres">
+      <div class="pdfres-page">
+        <div class="pdfres-title">巡 檢 成 績 單</div>
+        <div class="pdfres-doc">INSPECTION REPORT · 2026Q3 · 機密文件</div>
+        <div class="pdfres-stamp"><span>${rank}</span></div>
+        <table class="pdfres-table">
+          <tr><td class="ph">巡檢時長</td><td class="pv">${gameDur} 秒</td><td class="ph">巡檢日期</td><td class="pv">2026 / 08 / 27</td></tr>
+          <tr><td class="ph">總　得　分</td><td class="pv gold">${score}</td><td class="ph">歷史最佳</td><td class="pv">${best.score}${isNew ? ' 🏆' : ''}</td></tr>
+          <tr><td class="ph">擊中次數</td><td class="pv">${hits} / ${spawns}</td><td class="ph">命中率</td><td class="pv">${acc}%</td></tr>
+          <tr><td class="ph">最高連擊</td><td class="pv">${maxCombo}</td><td class="ph">平均每擊</td><td class="pv">${avg}</td></tr>
+        </table>
+        <div class="pdfres-verdict">考核評語：${esc(note)}${isNew ? '，並已刷新歷史紀錄，特此表揚。' : '。'}</div>
+        <div class="pdfres-new">${isNew ? '※ 本成績已創下個人新高，由系統自動蓋章認證。' : ''}</div>
+        <div class="pdfres-foot">— 本文件由績效考核系統自動產生 · 未經用印無效 —</div>
+      </div>
+    </div>`;
+}
+
+function showResult(aborted){
+  const acc = spawns > 0 ? Math.round(hits / spawns * 100) : 0;
+  const avg = hits > 0 ? (score / hits).toFixed(1) : '0';
+  let rank, note;
+  if (score >= 6000)      { rank = 'S'; note = '老闆以為你在加班'; }
+  else if (score >= 4500) { rank = 'A'; note = '效率極佳，準時下班'; }
+  else if (score >= 3000) { rank = 'B'; note = '表現尚可，有待加強'; }
+  else if (score >= 1500) { rank = 'C'; note = '上班摸魚被發現了嗎？'; }
+  else                    { rank = 'D'; note = '建議…假裝什麼都沒發生'; }
+  if (aborted){
+    note = '中途收工 — 巡檢提前結束（已停在地雷區？）';
+  }
+
+  const best = store.get(K_BEST, { score: 0, plays: 0 });
+  const isNew = score > best.score && hits > 0;
+  best.plays++;
+  if (isNew) best.score = score;
+  store.set(K_BEST, best);
+
+  const cfg = RES_CFG[skin] || RES_CFG.excel;
+  const rs = $('resultScreen');
+  rs.classList.remove('res-excel','res-vscode','res-terminal','res-outlook','res-pdf');
+  rs.classList.add(cfg.cls);
+  $('resultTitle').textContent = cfg.title;
+  rs.querySelector('.titlebar .icon').textContent = cfg.icon;
+  rs.querySelector('.sheettabs .on').textContent = cfg.tab;
+
+  if (skin === 'vscode')        buildResultVSCode(acc, avg, rank, note, isNew, best);
+  else if (skin === 'terminal') buildResultTerminal(acc, avg, rank, note, isNew, best);
+  else if (skin === 'outlook')  buildResultOutlook(acc, avg, rank, note, isNew, best);
+  else if (skin === 'pdf')      buildResultPDF(acc, avg, rank, note, isNew, best);
+  else                          buildResultExcel(acc, avg, rank, note, isNew, best);
+
+  showScreen('resultScreen');
+  updateBestLine();
+}
+
+/* ================= 事件 ================= */
+$('startBtn').addEventListener('click', startGame);
+$('againBtn').addEventListener('click', startGame);
+$('backBtn').addEventListener('click', () => showScreen('setupScreen'));
+$('pauseBtn').addEventListener('click', togglePause);
+$('abortBtn').addEventListener('click', abortGame);
+applyTheme();
+</script>
+</body>
+</html>
