@@ -1,0 +1,14 @@
+{
+  "name": "KNOCK 摸魚打地鼠",
+  "short_name": "KNOCK",
+  "description": "老闆鍵／摸魚打地鼠遊戲 — 偽裝成辦公軟體，趁老闆不注意偷偷打地鼠",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e6e6e6",
+  "theme_color": "#217346",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
